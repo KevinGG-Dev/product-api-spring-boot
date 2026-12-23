@@ -1,6 +1,5 @@
 package com.github.apiprodutosspring.model;
 
-import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import lombok.Data;
