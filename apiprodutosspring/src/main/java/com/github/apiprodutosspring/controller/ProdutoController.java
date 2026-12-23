@@ -2,11 +2,12 @@ package com.github.apiprodutosspring.controller;
 import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 
 import com.github.apiprodutosspring.model.Produto;
 import com.github.apiprodutosspring.repository.ProdutoRepository;
 import com.github.apiprodutosspring.service.ProdutoService;
+import com.github.apiprodutosspring.service.dto.ProdutoSalvoResponseDto;
+
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -35,10 +36,10 @@ public class ProdutoController {
     }
 
     @PostMapping
-    public ResponseEntity salvarProduto(@RequestBody Produto produto){
-            produtoService.salvarProduto(produto);
+    public ResponseEntity<ProdutoSalvoResponseDto> salvarProduto(@RequestBody Produto produto){
+            ProdutoSalvoResponseDto aResponse = produtoService.salvarProduto(produto);
             System.out.println("Produto: " + produto.toString() + " salvo com sucesso");
-            return ResponseEntity.status(HttpStatus.CREATED).build();
+            return ResponseEntity.status(HttpStatus.CREATED).body(aResponse);
     }
 
     @GetMapping
