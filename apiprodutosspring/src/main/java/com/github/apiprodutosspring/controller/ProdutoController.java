@@ -15,9 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
-@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping (value = "/produtos")
 public class ProdutoController {
@@ -43,7 +41,7 @@ public class ProdutoController {
     }
 
     @GetMapping
-    public List<Produto> listarProdutos(){
+    public List<ProdutoSalvoResponseDto> listarProdutos(){
         ResponseEntity.status(HttpStatus.OK).build();
         return produtoService.listarProdutos();
     }

@@ -1,19 +1,18 @@
 package com.github.apiprodutosspring.service;
 
+import com.github.apiprodutosspring.exceptions.GlobalHandlerException;
 import com.github.apiprodutosspring.model.Produto;
 import com.github.apiprodutosspring.repository.ProdutoRepository;
 import com.github.apiprodutosspring.service.dto.ProdutoSalvoResponseDto;
 
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,7 +47,7 @@ public class ProdutoService {
             a.getNome(), a.getDescricao(), a.getPreco()
         )).collect(Collectors.toList());
 
-        System.out.println(produtos.toString());
+        System.out.println(pLista.toString());
         return pLista;
     }
 
@@ -72,7 +71,7 @@ public class ProdutoService {
             produtoRepository.save(produtoAtualizado.get());
             System.out.println("Produto: " +  produtoAtualizado.get().toString() + " foi atualizado com sucesso!");
         }else {
-
+            throw new GlobalHandlerException("Erro ao atualizar o produto");
         }
     }
 }
