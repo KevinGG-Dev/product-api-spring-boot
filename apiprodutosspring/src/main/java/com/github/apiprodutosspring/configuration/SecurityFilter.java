@@ -3,8 +3,6 @@ package com.github.apiprodutosspring.configuration;
 import java.io.IOException;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -21,7 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityFilter extends OncePerRequestFilter {
 
     @Autowired
-    private AuthService authService;
+    private AuthService aService;
 
     @Override
     protected void doFilterInternal(
@@ -29,30 +27,33 @@ public class SecurityFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain)
             throws ServletException, IOException {
-                
-        var aAuthToken = request.getHeader("Authorization");
 
-        if (aAuthToken != null) {
+        final var aAuthToken = request.getHeader("Authorization");
 
-            var aToken = aAuthToken.replace("Bearer ", "");
+        System.out.println("REQUISIÇÃO ENTROU NO SECURITY FILTER!");
+        System.out.println("URI: " + request.getRequestURI());
+        System.out.println("MÉTODO: " + request.getMethod());
 
-            var aUsername = this.authService.validarToken(aToken);
+        if (aAuthToken != null && aAuthToken.startsWith("Bearer ")) {
 
-            var anUser = this.authService.loadUserByUsername(aUsername);
+            final var aToken = aAuthToken.replace("Bearer ", "");
 
-            var auth = new UsernamePasswordAuthenticationToken(
-                anUser,
-                null,
-                anUser.getAuthorities()
-            );
+            final var aUsername = this.aService.validarToken(aToken);
 
-            SecurityContextHolder.getContext().setAuthentication(auth);
+            if (!aUsername.isBlank()) {
 
-            filterChain.doFilter(request, response);
-            
+                final var anUser = this.aService.loadUserByUsername(aUsername);
+
+                final var auth = new UsernamePasswordAuthenticationToken(
+                        anUser,
+                        null,
+                        anUser.getAuthorities());
+
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
         }
 
-        throw new UnsupportedOperationException("Unimplemented method 'doFilterInternal'");
+        // Continua o processamento independentemente da existência do token
+        filterChain.doFilter(request, response);
     }
-
 }

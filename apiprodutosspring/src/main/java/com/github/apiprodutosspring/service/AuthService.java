@@ -11,7 +11,10 @@ import org.springframework.stereotype.Service;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
+import com.github.apiprodutosspring.controller.dto.LoginResponse;
+import com.github.apiprodutosspring.exceptions.LoginException;
 import com.github.apiprodutosspring.model.Usuario;
+import com.github.apiprodutosspring.service.dto.LoginRequestDto;
 
 @Service
 public class AuthService implements UserDetailsService {
@@ -23,22 +26,24 @@ public class AuthService implements UserDetailsService {
             "nlp@gmail.com",
             "1234");
 
-    public String login(Usuario usuario) throws BadRequestException {
+    public LoginResponse login(LoginRequestDto login) {
 
-        Usuario usuarioLogado = new Usuario(
-                usuario.getEmail(),
-                usuario.getPassword());
+        try {
 
-        if (!usuarioLogado.getEmail().equals(usuarioUnico.getEmail())
-                || !usuarioLogado.getPassword().equals(usuarioUnico.getPassword())) {
+            Usuario usuarioLogado = new Usuario(
+                    login.email(), login.password());
 
-            throw new BadRequestException("Usuario ou senha incorretos");
+            if (!usuarioLogado.getEmail().equals(usuarioUnico.getEmail())
+                    || !usuarioLogado.getPassword().equals(usuarioUnico.getPassword())) {
+                throw new LoginException("Usuário ou senha inválidos.");
+            } else {
 
+                return new LoginResponse(this.createToken(usuarioLogado));
+            }
+
+        } catch (Exception e) {
+             throw new LoginException("Ocorreu um erro logar: " + e.getMessage());
         }
-
-        String token = this.createToken(usuarioLogado);
-
-        return token;
 
     }
 
@@ -61,13 +66,13 @@ public class AuthService implements UserDetailsService {
 
     }
 
-    public String validarToken (String aToken) {
+    public String validarToken(String aToken) {
         try {
             var anAlgorithm = Algorithm.HMAC256(TOKEN_SECRET);
 
             var verificador = JWT.require(anAlgorithm)
-            .withIssuer(TOKEN_ISSUER)
-            .build();
+                    .withIssuer(TOKEN_ISSUER)
+                    .build();
 
             var tokenDecodificado = verificador.verify(aToken);
 

@@ -1,4 +1,5 @@
 package com.github.apiprodutosspring.controller;
+
 import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,12 +13,11 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-
 import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping (value = "/produtos")
+@RequestMapping(value = "/produtos")
 public class ProdutoController {
 
     @Autowired
@@ -34,33 +34,40 @@ public class ProdutoController {
     }
 
     @PostMapping
-    public ResponseEntity<ProdutoSalvoResponseDto> salvarProduto(@RequestBody Produto produto){
-            ProdutoSalvoResponseDto aResponse = produtoService.salvarProduto(produto);
-            System.out.println("Produto: " + produto.toString() + " salvo com sucesso");
-            return ResponseEntity.status(HttpStatus.CREATED).body(aResponse);
+    public ResponseEntity<ProdutoSalvoResponseDto> salvarProduto(@RequestBody Produto produto) {
+        ProdutoSalvoResponseDto aResponse = produtoService.salvarProduto(produto);
+        System.out.println("Produto: " + produto.toString() + " salvo com sucesso");
+        return ResponseEntity.status(HttpStatus.CREATED).body(aResponse);
     }
 
     @GetMapping
-    public List<ProdutoSalvoResponseDto> listarProdutos(){
+    public List<ProdutoSalvoResponseDto> listarProdutos() {
         ResponseEntity.status(HttpStatus.OK).build();
         return produtoService.listarProdutos();
     }
 
-    @GetMapping ("/{id}")
-    public ResponseEntity infoProdutoPorId(@PathVariable String id){
-        Optional<Produto> produto = Optional.ofNullable(produtoService.getProdutoPorId(id));
-        return produto.isPresent() ? ResponseEntity.status(HttpStatus.OK).body(produtoService.getProdutoPorId(id)) : null;
+    @GetMapping("/{id}")
+    public ResponseEntity<Produto> infoProdutoPorId(
+            @PathVariable String id) {
+
+        Produto produto = produtoService.getProdutoPorId(id);
+
+        if (produto == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(produto);
     }
 
     @DeleteMapping
-    public ResponseEntity deletarProdutoPorId(@RequestParam ("id") String id){
+    public ResponseEntity deletarProdutoPorId(@RequestParam("id") String id) {
         String produtoParaDeletar = produtoService.excluirProduto(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    @PutMapping ("/{id}")
-    public void atualizarProduto(@PathVariable String id, @RequestBody @NonNull Produto produto){
-        if (id.equals(produto.getId())){
+    @PutMapping("/{id}")
+    public void atualizarProduto(@PathVariable String id, @RequestBody @NonNull Produto produto) {
+        if (id.equals(produto.getId())) {
             produtoService.atualizarProduto(produto);
             ResponseEntity.status(HttpStatus.OK).body(produto.toString());
         } else {

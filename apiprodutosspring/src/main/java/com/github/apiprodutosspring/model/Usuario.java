@@ -1,14 +1,14 @@
+
 package com.github.apiprodutosspring.model;
 
 import java.util.Collection;
+import java.util.List;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import jakarta.validation.constraints.NotNull;
-
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 
 public class Usuario implements UserDetails {
 
@@ -19,7 +19,7 @@ public class Usuario implements UserDetails {
     @NotNull
     private String password;
 
-    public Usuario (String email, String password) {
+    public Usuario(String email, String password) {
         this.email = email;
         this.password = password;
     }
@@ -38,20 +38,16 @@ public class Usuario implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getAuthorities'");
+        return List.of();
     }
 
     @Override
-    public @Nullable String getPassword() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getPassword'");
+    public String getPassword() {
+        return password;
     }
 
     @Override
     public String getUsername() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getUsername'");
+        return email;
     }
-    
 }

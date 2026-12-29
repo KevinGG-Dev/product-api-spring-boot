@@ -1,20 +1,24 @@
 package com.github.apiprodutosspring.controller;
 
+import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import com.github.apiprodutosspring.controller.dto.LoginResponse;
 import com.github.apiprodutosspring.controller.dto.ValidateRequestDto;
 import com.github.apiprodutosspring.controller.dto.ValidateResponseDto;
 import com.github.apiprodutosspring.model.Usuario;
 import com.github.apiprodutosspring.service.AuthService;
+import com.github.apiprodutosspring.service.dto.LoginRequestDto;
 
 import jakarta.validation.Valid;
 
-@Controller
+@RestController
 @RequestMapping("/auth")
 public class AuthenticationController {
 
@@ -22,20 +26,17 @@ public class AuthenticationController {
     private AuthService authService;
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(
-        @RequestBody @Valid Usuario user) {
+    public ResponseEntity<LoginResponse> login(
+            @RequestBody LoginRequestDto user) {
 
-            var aToken = authService.createToken(user);
+        LoginResponse response = authService.login(user);
 
-            return ResponseEntity.ok(aToken);
-
-        }
-
+        return ResponseEntity.ok().body(response);
+    }
 
     @PostMapping("/validate")
     public ResponseEntity<ValidateResponseDto> validate(
-        @RequestBody @Valid ValidateRequestDto input
-    ){
+            @RequestBody @Valid ValidateRequestDto input) {
 
         var aServiceOutput = authService.validarToken(input.token());
 
@@ -48,5 +49,5 @@ public class AuthenticationController {
         return ResponseEntity.ok().body(new ValidateResponseDto(isValid));
 
     }
-    
+
 }
