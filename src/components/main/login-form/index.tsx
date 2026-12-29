@@ -6,6 +6,9 @@ import { frontendApi } from "@/lib/api";
 import { BadgeDollarSign, Package } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { LoginResponseType } from "@/app/api/auth/login/route";
+import { useRouter } from "next/navigation";
 
 const loginFormSchema = z.object({
     email: z.string().email({ message: "E-mail inválido" }),
@@ -15,6 +18,12 @@ const loginFormSchema = z.object({
 type LoginFormType = z.infer<typeof loginFormSchema>;
 
 export function LoginForm() {
+
+
+
+    const [errorHttp, setErrorHttp] = useState<string>("");
+
+    const router = useRouter();
 
     const
         {
@@ -31,21 +40,34 @@ export function LoginForm() {
             }
         });
 
-    async function handleLoginSubmit(dataForm: LoginFormType){
-        const requestData = JSON.stringify({
-            email: dataForm.email,
-            password: dataForm.password
-        });
+    async function handleLoginSubmit(dataForm: LoginFormType) {
+
+    setErrorHttp("");
+
+    const requestData = {
+        email: dataForm.email,
+        password: dataForm.password
+    };
+
+    try {
 
         const result = await frontendApi.post("/auth/login", requestData);
-        console.table(requestData);
 
-        console.table(result.data)
+        const { token, errorMessage } = result.data;
 
-        reset();
+        if (token) {
+            router.push("/produtos");
+        } else if (errorMessage) {
+            setErrorHttp(errorMessage);
+        }
+
+    } catch (error) {
+
+        setErrorHttp("E-mail ou senha inválidos.");
+
     }
+}
 
-    const valorEmail = watch("email");  
 
     return (
         <div className="flex items-center pb-20 h-screen">
@@ -65,8 +87,7 @@ export function LoginForm() {
 
                 </form>
 
-                <span>{valorEmail}</span>
-
+                <span className="text-red-500 text-sm">{errorHttp}</span>
             </div>
 
         </div>

@@ -1,8 +1,7 @@
 
-
-
 export default function HomePage (){
     return (
+        <>
         <main>
             <div>
                 <div>
@@ -10,5 +9,7 @@ export default function HomePage (){
                 </div>
             </div>
         </main>
+        </>
+        
     );
 }

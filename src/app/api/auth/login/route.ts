@@ -1,48 +1,46 @@
+
 import { backendApi } from "@/lib/api";
 import { AxiosError } from "axios";
 import { NextRequest } from "next/server";
 
 export type LoginResponseType = {
     token?: string;
-    error?: string;
+    errorMessage?: string;
 };
-
 
 export type BackEndLoginErrorResponseType = {
-    timestamp: string;
-    status: number;
-    error: string;
-    path: string;
+    errorMessage?: string;
 };
 
-export async function POST(request: NextRequest){
-
-    const { email, password } = await request.json();
-
-    const data = JSON.stringify({ email, password })
+export async function POST(request: NextRequest) {
 
     var response: LoginResponseType;
+
+     const dados= await request.json();
+
+     const data = JSON.stringify(dados);
 
     try {
 
         const result = await backendApi.post("/auth/login", data);
-        const dados = result.data;
-        response = dados;
+
+        response = result.data;
+
 
     } catch (e) {
 
         const axiosError = e as AxiosError;
+        const {errorMessage} = axiosError.response?.data as BackEndLoginErrorResponseType;
 
-        const {status, error} = axiosError.response?.data as BackEndLoginErrorResponseType;
-
-        if(status) {
-            response = {error};
+        if(errorMessage){
+            response = {errorMessage};
         } else {
-            response = {error: axiosError.message};
+            response = {errorMessage: axiosError.message}
         }
+
+
     }
 
-    return {response};
-
     return new Response(JSON.stringify(response));
+
 }

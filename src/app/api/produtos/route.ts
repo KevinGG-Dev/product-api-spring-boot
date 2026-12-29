@@ -1,6 +1,6 @@
 import { backendApi } from "@/lib/api";
 import { AxiosError } from "axios";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { BackEndLoginErrorResponseType } from "../auth/login/route";
 
 export type ProdutoResponseType = {
@@ -8,30 +8,39 @@ export type ProdutoResponseType = {
     nome?: string;
     descricao?: string;
     preco?: number;
-    error?: string;
+    errorMessage?: string;
 }
 
-export async function GET(request: NextRequest){
+export async function GET(request: NextRequest) {
 
     var response: ProdutoResponseType;
 
     try {
 
         const result = await backendApi.get("/produtos");
-        response = result.data;
+
+        return NextResponse.json(result.data, { status: 200 });
 
     } catch (e) {
 
-        const axiosError = e as AxiosError;
+        if (e instanceof AxiosError) {
 
-        const {status, error} = axiosError.response?.data as BackEndLoginErrorResponseType;
+            const status = e.response?.status ?? 500;
 
-        if(status) {
-            response = {error};
-        } else {
-            response = {error: axiosError.message};
+            const errorData = e.response?.data as BackEndLoginErrorResponseType;
+
+            return NextResponse.json(
+                {
+                    error: errorData?.errorMessage ?? e.message
+                },
+                { status }
+            );
         }
+
+        return NextResponse.json (
+            { error: "Não foi possível achar os produtos" },
+            { status: 500 }
+        )
     }
 
-    return new Response(JSON.stringify(response));
 }
