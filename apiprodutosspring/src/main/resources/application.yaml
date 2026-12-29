@@ -3,12 +3,11 @@ spring:
     name: apiprodutosspring
 
   datasource:
-    url: jdbc:mysql://localhost:3306/apiprodutos
-    username: root
-    password: root
+    url: ${DB_URL:jdbc:mysql://localhost:3306/apiprodutos}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
   jpa:
     hibernate:
       ddl-auto: none
     show-sql: true
-
-
