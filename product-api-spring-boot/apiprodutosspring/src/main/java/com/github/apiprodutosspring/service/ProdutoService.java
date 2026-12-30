@@ -32,7 +32,7 @@ public class ProdutoService {
            produtoRepository.save(produto);
 
             ProdutoSalvoResponseDto aResponse = new ProdutoSalvoResponseDto(
-                produto.getNome(), produto.getDescricao(), produto.getPreco()
+                produto.getId(), produto.getNome(), produto.getDescricao(), produto.getPreco()
             );
 
            return aResponse;
@@ -44,7 +44,7 @@ public class ProdutoService {
 
         List<ProdutoSalvoResponseDto> pLista = produtos.stream()
         .map(a -> new ProdutoSalvoResponseDto(
-            a.getNome(), a.getDescricao(), a.getPreco()
+            a.getId(), a.getNome(), a.getDescricao(), a.getPreco()
         )).collect(Collectors.toList());
 
         System.out.println(pLista.toString());
