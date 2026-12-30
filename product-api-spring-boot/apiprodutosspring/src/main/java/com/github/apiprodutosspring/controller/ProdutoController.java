@@ -53,8 +53,8 @@ public class ProdutoController {
         return ResponseEntity.ok(produto);
     }
 
-    @DeleteMapping
-    public ResponseEntity deletarProdutoPorId(@RequestParam("id") String id) {
+    @DeleteMapping("{id}")
+    public ResponseEntity deletarProdutoPorId(@PathVariable("id") String id) {
         String produtoParaDeletar = produtoService.excluirProduto(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).body(produtoParaDeletar);
     }
