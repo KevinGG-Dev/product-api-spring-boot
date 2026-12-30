@@ -2,7 +2,6 @@ package com.github.apiprodutosspring.service;
 
 import java.time.Instant;
 
-import org.apache.coyote.BadRequestException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
