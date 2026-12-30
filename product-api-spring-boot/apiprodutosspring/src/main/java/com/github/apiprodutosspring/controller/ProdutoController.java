@@ -14,21 +14,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping(value = "/produtos")
 public class ProdutoController {
 
-    @Autowired
-    private ProdutoRepository produtoRepository;
 
     @Autowired
     private ProdutoService produtoService;
 
-    public ProdutoController(ProdutoRepository produtoRepository) {
-        this.produtoRepository = produtoRepository;
-    }
 
     public ProdutoController() {
     }
@@ -62,7 +56,7 @@ public class ProdutoController {
     @DeleteMapping
     public ResponseEntity deletarProdutoPorId(@RequestParam("id") String id) {
         String produtoParaDeletar = produtoService.excluirProduto(id);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(produtoParaDeletar);
     }
 
     @PutMapping("/{id}")
