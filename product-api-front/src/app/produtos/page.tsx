@@ -3,7 +3,7 @@
 import BtnCadastroProduto from "@/components/produtos/btn-cadastro-produto";
 import { Button } from "@/components/ui/button";
 import { frontendApi } from "@/lib/api";
-import { Loader2, Plus } from "lucide-react";
+import {Loader2, Plus, Trash2} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -90,11 +90,26 @@ export default function ProdutosPage() {
 
           <div className="grid xl:grid-cols-3 md:grid-cols-2 grid-cols-1   gap-3">
             {produtos.map((produto) => (
-              <div key={produto.id} onClick={() => router.push(`/produtos/${produto.id}`)} className="shadow-sm hover:scale-102 cursor-pointer ease-in-out transition-all flex flex-col  border-1 rounded-2xl py-10 px-15 justify-center">
-                <h1>{produto.nome}</h1>
-                <span>{produto.descricao}</span>
-                <span>{produto.preco}</span>
-              </div>
+                <div
+                    key={produto.id}
+                    onClick={() => router.push(`/produtos/${produto.id}`)}
+                    className="shadow-sm hover:scale-102 cursor-pointer ease-in-out transition-all flex flex-col border-1 rounded-2xl py-10 px-15 justify-center"
+                >
+                  <h1>{produto.nome}</h1>
+                  <span>{produto.descricao}</span>
+                  <span>{produto.preco}</span>
+
+                  <Button
+                      variant="destructive"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        console.log("ID do produto:", produto.id);
+                      }}
+                  >
+                    <Trash2 className="size-4" />
+                    Excluir
+                  </Button>
+                </div>
             ))}
           </div>
 
